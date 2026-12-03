@@ -484,3 +484,83 @@ Independent proposed adaptations; no claim of live Microsoft integration, intern
 **Expected outputs, failure handling and validation:** No production Azure SLO or real fault diagnosis claimed.
 
 References: [Azure Resource Graph](https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview) · [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/overview) · [Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview).
+
+## Amazon / AWS engineering — repository-specific visual gallery
+
+**AWS dependency-aware incident diagnosis.** Reuse graphops/retrieval.py, domain.py, workflow.py and API with typed evidence and manual mitigation review; add read-only AWS resource and telemetry adapters.
+
+Independent adaptation designs; no internal Amazon architecture, live access, deployment or measured outcomes claimed. Verify region, IAM and API compatibility before implementation.
+
+### 01. EKS service dependency graph
+
+![GraphOPsAI: EKS service dependency graph](docs/graphics/amazon-aws/01-eks-service-dependency-graph.svg)
+
+**Concept and step-by-step workflow:** Resolve affected resource and pin inventory; traverse reviewed dependencies from ingress to workloads and data services, attach source evidence.
+
+**Diagram reading guide:** Affected endpoint → Load balancer → EKS service → Database or queue → Evidence paths. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Extend typed graph schema with AWS account/region/ARN and deployment revision; ingest AWS Config inventory only with explicit dependency mapping.
+
+**Expected outputs, failure handling and validation:** Resource ownership is not runtime dependency; cross-account paths require approved mapping.
+
+### 02. CloudWatch incident correlation
+
+![GraphOPsAI: CloudWatch incident correlation](docs/graphics/amazon-aws/02-cloudwatch-incident-correlation.svg)
+
+**Concept and step-by-step workflow:** Gather independent metric, log and deployment evidence, align event-time windows and rank competing hypotheses with contradictions.
+
+**Diagram reading guide:** Pinned incident → Metrics branch → Log and trace branch → Deployment events → Ranked hypotheses. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse retrieval.py and native specialist fan-in; add CloudWatch/CloudTrail read adapters and source-scoped time normalization.
+
+**Expected outputs, failure handling and validation:** Missing telemetry remains explicit; correlation is not proof of cause.
+
+### 03. Shared dependency blast radius
+
+![GraphOPsAI: Shared dependency blast radius](docs/graphics/amazon-aws/03-shared-dependency-blast-radius.svg)
+
+**Concept and step-by-step workflow:** Traverse reviewed downstream edges, deduplicate impacted definitions and compare observed metrics where available.
+
+**Diagram reading guide:** Degraded RDS instance → Dependent services → Queue consumers → Affected workflows → Scoped impact. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse bounded dependency traversal; add RDS/EKS/SQS resource types and explicit application service mapping.
+
+**Expected outputs, failure handling and validation:** Cycles bounded; no guessed financial loss or inferred AWS internal dependency.
+
+### 04. AWS root cause evaluator
+
+![GraphOPsAI: AWS root cause evaluator](docs/graphics/amazon-aws/04-aws-root-cause-evaluator.svg)
+
+**Concept and step-by-step workflow:** Check expected and contradictory signatures for quota, connection pool, rollout or queue lag; rank evidence and request missing data within retry budget.
+
+**Diagram reading guide:** Candidate hypothesis → Supporting signals → Counterevidence → Citation check → Qualified diagnosis. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse deterministic domain evaluator and workflow.py; extend AWS-specific typed hypotheses and result-local evidence IDs.
+
+**Expected outputs, failure handling and validation:** Fabricated citations and stale windows rejected; abstain after bounded retry.
+
+### 05. Manual remediation proposal
+
+![GraphOPsAI: Manual remediation proposal](docs/graphics/amazon-aws/05-manual-remediation-proposal.svg)
+
+**Concept and step-by-step workflow:** Bind suggested action to resource ARN, current revision and postcondition; review independently and export runbook proposal.
+
+**Diagram reading guide:** Cited incident → Typed mitigation → IAM and risk review → Independent approval → Manual runbook handoff. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse checkpoint/approval and manual outbox; add approved Systems Manager runbook references but keep mutation disabled.
+
+**Expected outputs, failure handling and validation:** No auto restart, scaling or rollback; stale evidence invalidates review.
+
+### 06. Incident fixture evaluation
+
+![GraphOPsAI: Incident fixture evaluation](docs/graphics/amazon-aws/06-incident-fixture-evaluation.svg)
+
+**Concept and step-by-step workflow:** Replay known dependency fault and competing hypotheses, inspect top-k recall, citation precision and abstention independently.
+
+**Diagram reading guide:** Synthetic EKS topology → Known fault → Delayed telemetry → Scope refusal → Evidence report. Arrows describe processing order; parallel tasks and alternatives follow the workflow explanation.
+
+**How to adapt the current repository:** Extend graphops/demo.py and tests with mocked CloudWatch and AWS Config data; trace run IDs and source versions.
+
+**Expected outputs, failure handling and validation:** No real incident response or claimed AWS operational SLA.
+
+References: [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html) · [Neptune Analytics](https://docs.aws.amazon.com/neptune-analytics/latest/userguide/what-is-neptune-analytics.html) · [AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/).
