@@ -150,3 +150,9 @@ This repository includes application source, not managed infrastructure or a cla
 - [Neo4j query API](https://neo4j.com/docs/python-manual/current/query-simple/)
 
 GraphOps AI is an independent reference project; not affiliated with or endorsed by Netflix, Amazon, Google, Microsoft or any other company.
+
+## Google Ads applicability — proposed reference design
+
+![Google Ads observability: proposed architecture and illustrative relationship path](docs/graphics/google-ads-reference.svg)
+
+Investigate performance anomalies with cited hypotheses; no automatic account changes. This graphic describes a **proposed adaptation**, not an implemented or certified Google Ads integration. Google services shown are conceptual integration points. This independent project is not affiliated with or endorsed by Google. Existing implementation and operational limits remain unchanged.
