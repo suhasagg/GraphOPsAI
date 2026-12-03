@@ -155,6 +155,12 @@ GraphOps AI is an independent reference project; not affiliated with or endorsed
 
 Ads incident investigation. Existing service-dependency GraphRAG and bounded evaluator loop adapted conceptually to advertising measurement reliability. The ten diagrams below are independent conceptual proposals; they do not claim Google integration, deployment, measured results or affiliation.
 
+### Adaptation strategy for the current repository
+
+Retain graphops/retrieval.py, domain.py, workflow.py and the existing checkpointed investigation/review boundary. Add a Google Ads change/report adapter and GA4 aggregate measurement adapter, plus separately authorized advertiser-side telemetry. Do not claim access to Google's internal infrastructure.
+
+Google integration references: [Google Ads reporting](https://developers.google.com/google-ads/api/docs/reporting/uireports) · [GA4 Data API](https://developers.google.com/analytics/devguides/reporting/data/v1) · [Merchant API](https://developers.google.com/merchant/api/guides/products/overview). These are proposed adapter contracts; live data access and field compatibility must be validated separately.
+
 ### 01. Conversion outage dependency graph
 
 ![GraphOPsAI: Conversion outage dependency graph](docs/graphics/google-ads/01-system-architecture.svg)
@@ -162,6 +168,12 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 **Concept and architecture.** Trace measurement dependencies; a conversion drop is not automatically a demand decline.
 
 **How to read it.** Nodes represent domain entities; links are proposed dependencies or associations. Components: Conversion drop; Conversion action; Tag deployment; Event collector; Ingestion queue; Reporting store.
+
+**Step-by-step workflow:** Start with the affected conversion metric and account/window. Resolve conversion action and tracking components, traverse upstream deployment/collector/queue edges, retrieve relevant events and rank competing hypotheses.
+
+**How to adapt the current repository:** Reuse parameterized dependency traversal in graphops/retrieval.py and stable evidence IDs in domain.py; extend typed nodes with account, conversion action and advertiser-controlled tracking service.
+
+**Outputs, failure handling and validation:** Return cited paths and suspected components; reject missing tenant mappings and distinguish reporting delay from actual conversion loss.
 
 ### 02. Incident evidence timeline
 
@@ -171,6 +183,12 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 
 **How to read it.** Read the sequence from left to right; each stage preserves the relevant evidence or state. Components: Healthy baseline; Tag deployment; Collector errors; Conversion anomaly; Recovery observation.
 
+**Step-by-step workflow:** Establish a comparable healthy baseline; align deployment, error and anomaly timestamps; compare lagged conversion reporting and subsequent recovery. Consider time zones and event versus report time.
+
+**How to adapt the current repository:** Reuse deployment/incident/telemetry retrieval and attach Ads change events as an additional evidence source with explicit effective and retrieval timestamps.
+
+**Outputs, failure handling and validation:** Check events outside the window, late reports and simultaneous changes; chronological correlation is not causal proof.
+
 ### 03. Investigation loop
 
 ![GraphOPsAI: Investigation loop](docs/graphics/google-ads/03-agent-workflow.svg)
@@ -178,6 +196,12 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 **Concept and architecture.** Bounded retry requests additional evidence; abstain if unresolved.
 
 **How to read it.** Branches represent separate inputs or analyses that must be reconciled at the downstream stage. Components: Incident request; Dependency traversal; Telemetry retrieval; Rank hypotheses; Evidence evaluator.
+
+**Step-by-step workflow:** Start supervisor with a pinned evidence context, fan out dependency and telemetry retrieval, rank candidates, then evaluate citations and structural evidence. Request targeted missing evidence within the retry limit.
+
+**How to adapt the current repository:** Reuse native workflow.py's specialist subgraphs and fan-in barrier; add Ads-specific failure hypotheses to domain.py, preserving bounded abstention.
+
+**Outputs, failure handling and validation:** Test a slow branch, missing signal and contradictory evidence; repeated failure returns inconclusive, not a fabricated root cause.
 
 ### 04. Hypothesis discrimination
 
@@ -187,6 +211,12 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 
 **How to read it.** Compare the distinct criteria or scenarios; cells are not numerical measurements. Components: Tracking defect; Reporting delay; Budget change; Demand shift; Landing page failure; Auction change.
 
+**Step-by-step workflow:** For each candidate build expected and contradictory signatures: collector errors, reporting freshness, budget edits, landing availability and demand change. Compare against available evidence and mark unavailable signals.
+
+**How to adapt the current repository:** Extend deterministic ranking in domain.py with a typed hypothesis/evidence matrix. Distinguish direct observations from assumptions about auction or demand.
+
+**Outputs, failure handling and validation:** Return ranked hypotheses with counterevidence; evaluate top-k recall and correct abstention on ambiguous fixtures.
+
 ### 05. Google incident source mapping
 
 ![GraphOPsAI: Google incident source mapping](docs/graphics/google-ads/05-governance.svg)
@@ -194,6 +224,12 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 **Concept and architecture.** Use account-level reports plus separately authorized service telemetry; no internal Google telemetry assumed.
 
 **How to read it.** The rows separate source inputs from proposed normalization and analysis outputs. Components: Ads change events; GA4 aggregate diagnostics; Cloud Monitoring; Scoped normalization; Temporal evidence graph; Incident report.
+
+**Step-by-step workflow:** Read supported Ads change/report resources and GA4 aggregate reports; separately query advertiser-side monitoring. Normalize account, metric definition, time window, service mapping and provenance before projecting graph edges.
+
+**How to adapt the current repository:** Add source adapters alongside existing Prometheus/Elasticsearch/Neo4j retrieval, not replacement code. Use explicit account-to-service inventory mapping and allowlisted GAQL fields.
+
+**Outputs, failure handling and validation:** Test quota/permission errors, late changes and inconsistent time zones; an unavailable source must remain explicitly missing.
 
 ### 06. Blast radius
 
@@ -203,6 +239,12 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 
 **How to read it.** Nodes represent domain entities; links are proposed dependencies or associations. Components: Shared event collector; Search conversion; Shopping conversion; PMax reporting; GA4 events; Dashboard.
 
+**Step-by-step workflow:** From a failed collector traverse downstream dependents, deduplicate affected conversion actions and dashboards, distinguish direct versus transitive impact, then compare scoped metrics.
+
+**How to adapt the current repository:** Reuse graphops/retrieval.py bounded graph paths; add typed tracking dependency edges and reverse traversal where required by the model.
+
+**Outputs, failure handling and validation:** Return affected definitions and evidence paths, not a numerical revenue loss; test cycles, shared dependencies and depth truncation.
+
 ### 07. Remediation review
 
 ![GraphOPsAI: Remediation review](docs/graphics/google-ads/07-use-case.svg)
@@ -210,6 +252,12 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 **Concept and architecture.** Existing workflow records review only; never rolls back or modifies Google Ads.
 
 **How to read it.** Read the sequence from left to right; each stage preserves the relevant evidence or state. Components: Cited hypothesis; Proposed mitigation; Risk check; Independent approval; Manual handoff.
+
+**Step-by-step workflow:** Package cited finding, mitigation rationale and expected affected services; evaluate risk and obtain an independent human review. Persist manual handoff and keep executed=false.
+
+**How to adapt the current repository:** Reuse workflow.py interrupt/checkpoint and API role checks; add proposed Ads diagnostic checklist, not a mutation tool.
+
+**Outputs, failure handling and validation:** Verify stale evidence, role denial and duplicate approval handling; no rollback or Google Ads mutation is invoked.
 
 ### 08. Observability dimensions
 
@@ -219,6 +267,12 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 
 **How to read it.** Compare the distinct criteria or scenarios; cells are not numerical measurements. Components: Error rate; Queue age; Event freshness; Conversion lag; Change timestamps; Evidence confidence.
 
+**Step-by-step workflow:** Define event freshness, conversion lag, queue age, collector errors and change counts per account/window. Track data quality and trace IDs for retrieval and evaluation.
+
+**How to adapt the current repository:** Reuse existing health/metrics endpoints and telemetry adapter interfaces; add normalized metric adapters and a missing-data status.
+
+**Outputs, failure handling and validation:** Alert only against configured baselines; test clock skew, partial periods and stale reports; avoid pretending these are Google internal SLOs.
+
 ### 09. Evidence confidence
 
 ![GraphOPsAI: Evidence confidence](docs/graphics/google-ads/09-domain-controls.svg)
@@ -227,6 +281,12 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 
 **How to read it.** Branches represent separate inputs or analyses that must be reconciled at the downstream stage. Components: Root-cause candidate; Supporting evidence; Contradictory evidence; Uncertainty assessment.
 
+**Step-by-step workflow:** Associate each candidate with positive and negative evidence IDs, check source timestamps and reliability, then present uncertainty and what extra data would discriminate hypotheses.
+
+**How to adapt the current repository:** Reuse domain.py evidence validator and deterministic ranking; extend evidence schema with Ads report definition and explicit limitations.
+
+**Outputs, failure handling and validation:** Verify candidate citations exist and are relevant; reject unsupported certainty and return an inconclusive report when needed.
+
 ### 10. Incident validation cases
 
 ![GraphOPsAI: Incident validation cases](docs/graphics/google-ads/10-domain-validation.svg)
@@ -234,3 +294,10 @@ Ads incident investigation. Existing service-dependency GraphRAG and bounded eva
 **Concept and architecture.** Evaluate root-cause recall, evidence citation and failure behavior.
 
 **How to read it.** Read the sequence from left to right; each stage preserves the relevant evidence or state. Components: Known synthetic fault; Missing telemetry; Multiple faults; Unauthorized tenant; Bounded abstention.
+
+**Step-by-step workflow:** Seed known tracking failure, report delay, multiple faults, unavailable telemetry and unauthorized tenant cases. Run native workflow and compare ranked evidence and manual review records.
+
+**How to adapt the current repository:** Extend graphops/demo.py and tests with mocked Ads/GA4 responses; assert no external writes through the API boundary.
+
+**Outputs, failure handling and validation:** Measure root-cause top-k recall, citation precision and abstention; test bounded retries and checkpoints without claiming live reliability.
+
