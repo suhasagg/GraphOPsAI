@@ -1,0 +1,55 @@
+# Replace image, namespace and secret before use. Single replica/Recreate required.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: graphops
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: graphops}
+  template:
+    metadata:
+      labels: {app: graphops}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: api
+          image: graphops-ai:0.1.0
+          envFrom:
+            - secretRef: {name: graphops-config}
+          env:
+            - {name: GRAPHOPS_MODE, value: live}
+          ports:
+            - {name: http, containerPort: 8000}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {cpu: '2', memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: graphops
+spec:
+  selector: {app: graphops}
+  ports:
+    - {name: http, port: 8000, targetPort: http}

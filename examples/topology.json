@@ -1,0 +1,8 @@
+{
+  "services": [{"id":"api-gateway","name":"API Gateway"},{"id":"payment-service","name":"Payments"},{"id":"redis-cache","name":"Redis"},{"id":"fraud-service","name":"Fraud Detection"}],
+  "dependencies": [{"source":"api-gateway","target":"payment-service"},{"source":"payment-service","target":"redis-cache"},{"source":"payment-service","target":"fraud-service"}],
+  "teams": [{"service":"redis-cache","name":"Platform Cache Team"},{"service":"payment-service","name":"Payments Team"}],
+  "deployments": [{"id":"deploy-redis-v24","service":"redis-cache","version":"v2.4","timestamp":"2026-12-03T02:45:00+00:00"}],
+  "incidents": [{"id":"incident-42","service":"redis-cache","summary":"Connection pool saturation caused timeouts in dependent services.","timestamp":"2026-11-20T08:00:00+00:00"}],
+  "runbooks": [{"id":"RB-REDIS","service":"redis-cache","text":"Investigate rejected connections, maxclients, connection pool saturation and deployment diff. Compare with last known healthy configuration; review rollback with service owner."}]
+}
