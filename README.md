@@ -32,7 +32,16 @@ uvicorn graphops.api:app --host 127.0.0.1 --port 8000 --workers 1 --limit-concur
 
 Run tests with `pytest -q`. API schema: `/docs` (the interactive Swagger UI uses CDN assets by default and the strict CSP blocks those assets; use `/openapi.json` or the bundled dashboard instead).
 
+## Example investigation
+
+![Synthetic payment incident investigation](docs/graphics/incident-investigation.svg)
+
+This is an illustrative graphic recreated from the deterministic demo data, not a screenshot of a running deployment. The error ratios, deployment and evidence labels match `graphops/demo.py`.
+
 ## Architecture
+
+![Agentic investigation architecture](docs/graphics/agent-workflow.svg)
+
 
 ```mermaid
 flowchart TD
@@ -70,6 +79,9 @@ flowchart TD
 | `tests/` | Domain, LangGraph workflow and API authorization/idempotency tests |
 
 ### Why GraphRAG instead of ordinary RAG?
+
+![Service dependency knowledge graph](docs/graphics/service-knowledge-graph.svg)
+
 
 A vector-only search can find similar incident reports, but cannot reliably reconstruct the live dependency path. GraphOps first retrieves service relationships using Neo4j, expands the telemetry target set, and then gathers operational evidence for the discovered services. It also retrieves deployment history and linked runbooks. Optional embedding similarity is fused with lexical ranking for runbooks; graph paths are retained as independent evidence.
 
@@ -124,6 +136,9 @@ All incident requests require `Authorization: Bearer <key>`. Viewer can read; op
 Use `scripts/smoke.py` for a local demo API walkthrough. It generates a fresh UUID, investigates, verifies the expected candidate and records an approval. The `executed` flag remains false.
 
 ## Production boundary
+
+![Authoring-time verification summary](docs/graphics/verification-summary.svg)
+
 
 This repository includes application source, not managed infrastructure or a claim of production certification. Live backend connectivity, dependency compatibility, load tests, penetration testing, disaster recovery and integration CI must be validated before production. The service is deliberately single-process; shared role tokens are not per-user identity. There is no automatic infrastructure rollback, distributed task queue, Kafka streaming ingestion, MCP endpoint or production OIDC provider. A manual approval handoff lives in persistent workflow state rather than a separate immutable audit service. See [operating boundaries](docs/OPERATIONS.md).
 
