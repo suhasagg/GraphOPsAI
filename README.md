@@ -404,3 +404,83 @@ Independent proposed adaptations; no live Meta integration, official affiliation
 **Expected outputs, failure handling and validation:** Gate on safe evidence and bounded recovery; no Meta production SLO claim.
 
 Official references: [Marketing API](https://developers.facebook.com/docs/marketing-api/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [Meta developer docs](https://developers.facebook.com/docs/).
+
+## Microsoft / Azure engineering — repository-specific visual gallery
+
+**Azure dependency-aware incident investigation.** Reuse graphops/retrieval.py, domain.py, workflow.py and API with typed evidence, bounded retries and manual remediation review. Add Azure Resource Graph and Azure Monitor read adapters for advertiser-independent cloud operations.
+
+Independent proposed adaptations; no claim of live Microsoft integration, internal architecture, certification or measured results.
+
+### 01. AKS dependency knowledge graph
+
+![GraphOPsAI: AKS dependency knowledge graph](docs/graphics/microsoft-azure/01-aks-dependency-knowledge-graph.svg)
+
+**Concept and step-by-step workflow:** Resolve incident resource ID and pin service inventory; traverse explicit ingress, workload and data dependencies, attach observed telemetry to each path.
+
+**Diagram reading guide:** Affected API → Ingress dependency; Ingress dependency → Backend service; Backend service → Database dependency; Database dependency → Evidence report. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Extend graphops/domain.py typed nodes with Azure resource IDs and deployment revisions; import reviewed Azure Resource Graph inventory into existing graph store rather than infer runtime dependencies from inventory alone.
+
+**Expected outputs, failure handling and validation:** Reject cross-subscription mappings; report known paths and missing dependency evidence, not causal certainty.
+
+### 02. Telemetry and deployment correlation
+
+![GraphOPsAI: Telemetry and deployment correlation](docs/graphics/microsoft-azure/02-telemetry-and-deployment-correlation.svg)
+
+**Concept and step-by-step workflow:** Read scoped metrics and logs in same time window, align deployment events and rank competing hypotheses with contradictory evidence.
+
+**Diagram reading guide:** Pinned incident → Azure Monitor metrics; Pinned incident → Log Analytics evidence; Pinned incident → Deployment events; Azure Monitor metrics → Hypothesis rank; Log Analytics evidence → Hypothesis rank; Deployment events → Hypothesis rank. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse graphops/retrieval.py providers and workflow.py specialist join; add read-only Azure telemetry adapters and normalized resource/time contracts.
+
+**Expected outputs, failure handling and validation:** Test delayed logs, overlapping deployments and unavailable source; abstain on insufficient evidence.
+
+### 03. Azure outage blast radius
+
+![GraphOPsAI: Azure outage blast radius](docs/graphics/microsoft-azure/03-azure-outage-blast-radius.svg)
+
+**Concept and step-by-step workflow:** Traverse downstream dependencies from degraded resource, deduplicate shared paths and identify affected service definitions; compare scoped metrics if available.
+
+**Diagram reading guide:** Shared database → Service A; Shared database → Service B; Service A → Dependent workflow; Service B → Dependent workflow; Dependent workflow → Impact inventory. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse bounded graph traversal and explicit reverse dependencies; map actual service topology independently of Azure resource hierarchy.
+
+**Expected outputs, failure handling and validation:** Cycles and unknown edges bounded; no measured revenue or availability loss inferred.
+
+### 04. Root cause evidence evaluator
+
+![GraphOPsAI: Root cause evidence evaluator](docs/graphics/microsoft-azure/04-root-cause-evidence-evaluator.svg)
+
+**Concept and step-by-step workflow:** Compare each hypothesis with expected signatures and opposing observations, validate cited paths and request missing evidence within existing retry budget.
+
+**Diagram reading guide:** Hypothesis → Supporting evidence; Hypothesis → Counterevidence; Supporting evidence → Citation validator; Counterevidence → Citation validator; Citation validator → Qualified diagnosis. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse deterministic domain evaluator and LangGraph retry; extend Azure-specific hypotheses such as quota, network and rollout regression.
+
+**Expected outputs, failure handling and validation:** Test fabricated citation and conflicting evidence; unresolved result is inconclusive.
+
+### 05. Manual remediation review
+
+![GraphOPsAI: Manual remediation review](docs/graphics/microsoft-azure/05-manual-remediation-review.svg)
+
+**Concept and step-by-step workflow:** Bind proposed fix to resource ID, revision, blast radius and expected postcondition; review independently and export manual action plan.
+
+**Diagram reading guide:** Cited diagnosis → Proposed mitigation; Proposed mitigation → Risk and scope check; Risk and scope check → Independent approval; Independent approval → Manual handoff. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse checkpoint/approval boundary; add Azure runbook references but keep action execution disabled unless separately implemented.
+
+**Expected outputs, failure handling and validation:** Reject stale evidence and self-approval; no automatic rollback or infrastructure mutation.
+
+### 06. Azure incident regression
+
+![GraphOPsAI: Azure incident regression](docs/graphics/microsoft-azure/06-azure-incident-regression.svg)
+
+**Concept and step-by-step workflow:** Build known dependency faults and scripted telemetry, evaluate root-cause top-k recall, citation validity, abstention and tenant isolation separately.
+
+**Diagram reading guide:** Synthetic service graph → Known fault; Synthetic service graph → Missing telemetry; Synthetic service graph → Scope denial; Known fault → Evaluation report; Missing telemetry → Evaluation report; Scope denial → Evaluation report. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Extend graphops/demo.py and tests with mock Resource Graph and Monitor responses; compare local and native workflow execution.
+
+**Expected outputs, failure handling and validation:** No production Azure SLO or real fault diagnosis claimed.
+
+References: [Azure Resource Graph](https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview) · [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/overview) · [Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview).
