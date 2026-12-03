@@ -564,3 +564,83 @@ Independent adaptation designs; no internal Amazon architecture, live access, de
 **Expected outputs, failure handling and validation:** No real incident response or claimed AWS operational SLA.
 
 References: [Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html) · [Neptune Analytics](https://docs.aws.amazon.com/neptune-analytics/latest/userguide/what-is-neptune-analytics.html) · [AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/).
+
+## Netflix engineering — repository-specific visual gallery
+
+**Streaming service topology investigation.** Reuse graphops/retrieval.py, domain.py, workflow.py and existing persistent manual review. Netflix publicly describes time-aware service topology; this project can implement a synthetic streaming service map.
+
+Independent proposed adaptations inspired by public engineering writing; no private Netflix access, deployed integration, certification or measured results. Examples use fictional or appropriately licensed data.
+
+### 01. Playback dependency investigation
+
+![GraphOPsAI: Playback dependency investigation](docs/graphics/netflix/01-playback-dependency-investigation.svg)
+
+**Concept and step-by-step architecture:** Resolve affected region/device and time, traverse explicit service dependencies, attach telemetry evidence to each candidate path and rank plausible causes. Playback degradation may arise from control plane or delivery path; neither is automatically causal.
+
+**Diagram reading guide:** Playback symptom → Session service; Playback symptom → Manifest service; Manifest service → Delivery path; Session service → Cited hypotheses; Delivery path → Cited hypotheses. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Extend typed domain with playback session, manifest and delivery dependencies; add synthetic service inventory and read-only QoE telemetry provider to existing retrieval contract.
+
+**Expected outputs, failure handling and validation:** Test missing edges and conflicting evidence; label hypotheses, never execute rollback.
+
+### 02. Temporal service map ingestion
+
+![GraphOPsAI: Temporal service map ingestion](docs/graphics/netflix/02-temporal-service-map-ingestion.svg)
+
+**Concept and step-by-step architecture:** Aggregate caller/callee observations into time-windowed edges and attach deployment revision, distinguish observed edge from declared dependency and retain historical views.
+
+**Diagram reading guide:** Distributed spans → Normalize edges; Deployment metadata → Normalize edges; Normalize edges → Time-versioned graph; Time-versioned graph → Pinned incident view. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Add trace-to-edge projector to current graph store and graphops/demo.py fixtures; use event time and source IDs; snapshot at incident time rather than latest graph.
+
+**Expected outputs, failure handling and validation:** Late spans and edge expiry cannot silently rewrite pinned investigation; test duplicate spans and incomplete sampling.
+
+### 03. Playback symptom evidence fan-out
+
+![GraphOPsAI: Playback symptom evidence fan-out](docs/graphics/netflix/03-playback-symptom-evidence-fan-out.svg)
+
+**Concept and step-by-step architecture:** Query independent synthetic QoE and service signals in same region/time window. Join required evidence before ranking and include counterevidence.
+
+**Diagram reading guide:** Incident scope → Startup latency; Incident scope → Rebuffering evidence; Incident scope → Error and deployment evidence; Startup latency → Ranked root-cause candidates; Rebuffering evidence → Ranked root-cause candidates; Error and deployment evidence → Ranked root-cause candidates. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Reuse native workflow.py join and bounded evaluator; extend evidence contract with metric units, denominator and observed time.
+
+**Expected outputs, failure handling and validation:** No claim of cause from correlation; missing branch yields incomplete result.
+
+### 04. Regional blast-radius traversal
+
+![GraphOPsAI: Regional blast-radius traversal](docs/graphics/netflix/04-regional-blast-radius-traversal.svg)
+
+**Concept and step-by-step architecture:** Traverse downstream edges from degraded component, deduplicate common paths and identify affected definitions; use actual observed QoE only if scoped and available.
+
+**Diagram reading guide:** Degraded shared dependency → Region A playback path; Degraded shared dependency → Region B playback path; Region A playback path → Device cohort mapping; Region B playback path → Device cohort mapping; Device cohort mapping → Affected definition report. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Reuse reverse graph traversal and explicit resource mapping; add region/device labels and coverage metadata, not real member identifiers.
+
+**Expected outputs, failure handling and validation:** Test cycles, shared edge and missing region; structural exposure is not observed outage size.
+
+### 05. Competing hypothesis evaluator
+
+![GraphOPsAI: Competing hypothesis evaluator](docs/graphics/netflix/05-competing-hypothesis-evaluator.svg)
+
+**Concept and step-by-step architecture:** Verify source IDs and expected signal signatures, inspect contradictions and request missing evidence in bounded loop. Preserve uncertainty when multiple causes plausible.
+
+**Diagram reading guide:** Candidate cause → Supporting spans; Candidate cause → Contradictory observations; Supporting spans → Evidence replay; Contradictory observations → Evidence replay; Evidence replay → Qualified diagnosis. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Reuse domain evaluator and workflow retry, add synthetic streaming-specific signatures for manifest failure, origin delay and client network issues.
+
+**Expected outputs, failure handling and validation:** Fabricated citations and unsupported root cause fail; no automatic remediation.
+
+### 06. Incident review and safe handoff
+
+![GraphOPsAI: Incident review and safe handoff](docs/graphics/netflix/06-incident-review-and-safe-handoff.svg)
+
+**Concept and step-by-step architecture:** Bind proposed mitigation to exact component, topology revision and expected postcondition; review independently and export only manual recommendation.
+
+**Diagram reading guide:** Cited diagnosis → Proposed mitigation; Proposed mitigation → Blast-radius and risk check; Blast-radius and risk check → Independent reviewer; Independent reviewer → Manual handoff. Arrows represent proposed processing dependencies; conditions and joins follow the workflow above.
+
+**How to adapt the current repository:** Reuse persistent approval workflow and current no-mutation boundary; add fictional streaming runbook references and recovery criteria.
+
+**Expected outputs, failure handling and validation:** Stale evidence invalidates review; test self-approval and replay, no Netflix infrastructure access.
+
+Public inspiration: [Netflix Technology Blog](https://netflixtechblog.com/building-service-topology-at-scale-architecture-challenges-and-lessons-learned-f4b792f3f0d8). The diagrams are independent application proposals, not a reproduction of Netflix's architecture.
