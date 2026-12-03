@@ -151,44 +151,86 @@ This repository includes application source, not managed infrastructure or a cla
 
 GraphOps AI is an independent reference project; not affiliated with or endorsed by Netflix, Amazon, Google, Microsoft or any other company.
 
-## Google Ads applicability — proposed reference design
+## Google Ads engineering — repository-specific visual design gallery
 
-![Google Ads observability: proposed architecture and illustrative relationship path](docs/graphics/google-ads-reference.svg)
+Ads incident investigation. Existing service-dependency GraphRAG and bounded evaluator loop adapted conceptually to advertising measurement reliability. The ten diagrams below are independent conceptual proposals; they do not claim Google integration, deployment, measured results or affiliation.
 
-Investigate performance anomalies with cited hypotheses; no automatic account changes. This graphic describes a **proposed adaptation**, not an implemented or certified Google Ads integration. Google services shown are conceptual integration points. This independent project is not affiliated with or endorsed by Google. Existing implementation and operational limits remain unchanged.
+### 01. Conversion outage dependency graph
 
-## Google Ads engineering — detailed visual reference gallery
+![GraphOPsAI: Conversion outage dependency graph](docs/graphics/google-ads/01-system-architecture.svg)
 
-Eight conceptual diagrams show proposed adaptations, not deployed Google integrations or measured results.
+**Concept and architecture.** Trace measurement dependencies; a conversion drop is not automatically a demand decline.
 
-### End-to-end reference architecture
+**How to read it.** Nodes represent domain entities; links are proposed dependencies or associations. Components: Conversion drop; Conversion action; Tag deployment; Event collector; Ingestion queue; Reporting store.
 
-![End-to-end reference architecture](docs/graphics/google-ads/01-system-architecture.svg)
+### 02. Incident evidence timeline
 
-### Typed advertising knowledge graph
+![GraphOPsAI: Incident evidence timeline](docs/graphics/google-ads/02-knowledge-graph.svg)
 
-![Typed advertising knowledge graph](docs/graphics/google-ads/02-knowledge-graph.svg)
+**Concept and architecture.** Correlate time-aligned signals without treating sequence alone as proof.
 
-### Bounded multi-agent reasoning
+**How to read it.** Read the sequence from left to right; each stage preserves the relevant evidence or state. Components: Healthy baseline; Tag deployment; Collector errors; Conversion anomaly; Recovery observation.
 
-![Bounded multi-agent reasoning](docs/graphics/google-ads/03-agent-workflow.svg)
+### 03. Investigation loop
 
-### Data ingestion and freshness
+![GraphOPsAI: Investigation loop](docs/graphics/google-ads/03-agent-workflow.svg)
 
-![Data ingestion and freshness](docs/graphics/google-ads/04-data-pipeline.svg)
+**Concept and architecture.** Bounded retry requests additional evidence; abstain if unresolved.
 
-### Security and human approval
+**How to read it.** Branches represent separate inputs or analyses that must be reconciled at the downstream stage. Components: Incident request; Dependency traversal; Telemetry retrieval; Rank hypotheses; Evidence evaluator.
 
-![Security and human approval](docs/graphics/google-ads/05-governance.svg)
+### 04. Hypothesis discrimination
 
-### GraphRAG evaluation and SLO plan
+![GraphOPsAI: Hypothesis discrimination](docs/graphics/google-ads/04-data-pipeline.svg)
 
-![GraphRAG evaluation and SLO plan](docs/graphics/google-ads/06-evaluation.svg)
+**Concept and architecture.** Test each hypothesis against positive and contradictory evidence.
 
-### Advertising decision walkthrough
+**How to read it.** Compare the distinct criteria or scenarios; cells are not numerical measurements. Components: Tracking defect; Reporting delay; Budget change; Demand shift; Landing page failure; Auction change.
 
-![Advertising decision walkthrough](docs/graphics/google-ads/07-use-case.svg)
+### 05. Google incident source mapping
 
-### Google Cloud deployment blueprint
+![GraphOPsAI: Google incident source mapping](docs/graphics/google-ads/05-governance.svg)
 
-![Google Cloud deployment blueprint](docs/graphics/google-ads/08-cloud-deployment.svg)
+**Concept and architecture.** Use account-level reports plus separately authorized service telemetry; no internal Google telemetry assumed.
+
+**How to read it.** The rows separate source inputs from proposed normalization and analysis outputs. Components: Ads change events; GA4 aggregate diagnostics; Cloud Monitoring; Scoped normalization; Temporal evidence graph; Incident report.
+
+### 06. Blast radius
+
+![GraphOPsAI: Blast radius](docs/graphics/google-ads/06-evaluation.svg)
+
+**Concept and architecture.** Dependency reachability estimates affected components, not proven lost revenue.
+
+**How to read it.** Nodes represent domain entities; links are proposed dependencies or associations. Components: Shared event collector; Search conversion; Shopping conversion; PMax reporting; GA4 events; Dashboard.
+
+### 07. Remediation review
+
+![GraphOPsAI: Remediation review](docs/graphics/google-ads/07-use-case.svg)
+
+**Concept and architecture.** Existing workflow records review only; never rolls back or modifies Google Ads.
+
+**How to read it.** Read the sequence from left to right; each stage preserves the relevant evidence or state. Components: Cited hypothesis; Proposed mitigation; Risk check; Independent approval; Manual handoff.
+
+### 08. Observability dimensions
+
+![GraphOPsAI: Observability dimensions](docs/graphics/google-ads/08-cloud-deployment.svg)
+
+**Concept and architecture.** Proposed metrics align timestamps and account scope; thresholds must be calibrated.
+
+**How to read it.** Compare the distinct criteria or scenarios; cells are not numerical measurements. Components: Error rate; Queue age; Event freshness; Conversion lag; Change timestamps; Evidence confidence.
+
+### 09. Evidence confidence
+
+![GraphOPsAI: Evidence confidence](docs/graphics/google-ads/09-domain-controls.svg)
+
+**Concept and architecture.** Record both supporting and contradictory facts; do not claim causal certainty.
+
+**How to read it.** Branches represent separate inputs or analyses that must be reconciled at the downstream stage. Components: Root-cause candidate; Supporting evidence; Contradictory evidence; Uncertainty assessment.
+
+### 10. Incident validation cases
+
+![GraphOPsAI: Incident validation cases](docs/graphics/google-ads/10-domain-validation.svg)
+
+**Concept and architecture.** Evaluate root-cause recall, evidence citation and failure behavior.
+
+**How to read it.** Read the sequence from left to right; each stage preserves the relevant evidence or state. Components: Known synthetic fault; Missing telemetry; Multiple faults; Unauthorized tenant; Bounded abstention.
