@@ -301,3 +301,106 @@ Google integration references: [Google Ads reporting](https://developers.google.
 
 **Outputs, failure handling and validation:** Measure root-cause top-k recall, citation precision and abstention; test bounded retries and checkpoints without claiming live reliability.
 
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Meta conversion and messaging reliability.** Reuse graphops/retrieval.py, domain.py, workflow.py and api.py. Add scoped Meta reporting/change data and advertiser-side Pixel, Conversions API and webhook telemetry; no internal Meta infrastructure is assumed.
+
+Independent proposed adaptations; no live Meta integration, official affiliation, internal architecture or measured outcomes claimed. Validate API version, app review, permissions and platform terms before implementing.
+
+### 01. Conversion incident dependency graph
+
+![GraphOPsAI: Conversion incident dependency graph](docs/graphics/meta-facebook/01-conversion-incident-dependency-graph.svg)
+
+**Concept and step-by-step workflow:** Trace an observed aggregate conversion decline through advertiser-managed browser/server event paths and reporting dependencies. Compare event health with reporting lag.
+
+**Diagram reading guide:** Conversion anomaly → Browser Pixel; Conversion anomaly → Server event adapter; Browser Pixel → Deduplication contract; Server event adapter → Deduplication contract; Deduplication contract → Event processing; Event processing → Insights report. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Extend typed dependency inventory and retrieval.py with event-source nodes and source-specific time windows.
+
+**Expected outputs, failure handling and validation:** Return suspected components and evidence paths; no assumption that reported decline equals lost sales.
+
+### 02. Pixel and server-event reconciliation
+
+![GraphOPsAI: Pixel and server-event reconciliation](docs/graphics/meta-facebook/02-pixel-and-server-event-reconciliation.svg)
+
+**Concept and step-by-step workflow:** Compare permitted browser and server event metadata, inspect shared event name/ID and event timing, flag missing or mismatched pairs. Do not ingest raw personal identifiers.
+
+**Diagram reading guide:** Advertiser event → Browser observation; Advertiser event → Server observation; Browser observation → Event ID dedup check; Server observation → Event ID dedup check. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add a diagnostic adapter and structured event-integrity evidence in domain.py; keep data minimized.
+
+**Expected outputs, failure handling and validation:** Test duplicated event ID, missing server event and timing mismatch; only diagnose, not send events.
+
+### 03. Messaging delivery incident timeline
+
+![GraphOPsAI: Messaging delivery incident timeline](docs/graphics/meta-facebook/03-messaging-delivery-incident-timeline.svg)
+
+**Concept and step-by-step workflow:** Align timestamps across webhook, queue, worker and provider status. Separate an ingress failure, backlog and ambiguous external delivery.
+
+**Diagram reading guide:** Inbound event → Webhook acknowledged → Worker queued → Response attempted → Status reconciled. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse telemetry timeline and incident evidence store; add provider message correlation IDs from authorized business logs.
+
+**Expected outputs, failure handling and validation:** Test delayed callback, duplicate webhook and timeout; no blind resending.
+
+### 04. Root-cause hypothesis branches
+
+![GraphOPsAI: Root-cause hypothesis branches](docs/graphics/meta-facebook/04-root-cause-hypothesis-branches.svg)
+
+**Concept and step-by-step workflow:** Run dependency and signal checks independently; rank candidates with supporting and contradictory evidence and evaluate completeness.
+
+**Diagram reading guide:** Scoped incident → Tracking health; Scoped incident → Ads report freshness; Scoped incident → Budget or creative change; Tracking health → Ranked hypotheses; Ads report freshness → Ranked hypotheses; Budget or creative change → Ranked hypotheses. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse native LangGraph fan-in and bounded retry; add Meta-specific hypothesis categories without changing deterministic ranking.
+
+**Expected outputs, failure handling and validation:** Missing evidence yields qualified or inconclusive result, not fabricated root cause.
+
+### 05. Business account blast radius
+
+![GraphOPsAI: Business account blast radius](docs/graphics/meta-facebook/05-business-account-blast-radius.svg)
+
+**Concept and step-by-step workflow:** Traverse explicit dependency inventory from degraded gateway to affected measurement/reporting and lead workflows; deduplicate shared nodes.
+
+**Diagram reading guide:** Shared event gateway → Ad set A; Shared event gateway → Ad set B; Shared event gateway → Lead workflow; Shared event gateway → Commerce reporting; Commerce reporting → Alert dashboard. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse bounded service traversal and add advertiser-defined account/asset mappings.
+
+**Expected outputs, failure handling and validation:** Test shared edges, cycles and unknown mappings; impact is structural, not measured revenue.
+
+### 06. Telemetry source contract
+
+![GraphOPsAI: Telemetry source contract](docs/graphics/meta-facebook/06-telemetry-source-contract.svg)
+
+**Concept and step-by-step workflow:** Retrieve approved sources independently, reconcile account IDs, date boundaries and definitions, then build immutable evidence snapshot.
+
+**Diagram reading guide:** Marketing Insights → Owned event telemetry → Authorized webhook logs → Normalize timestamps → Pinned evidence. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add read adapters beside existing Prometheus/Elasticsearch interfaces; no private platform telemetry.
+
+**Expected outputs, failure handling and validation:** Reject expired credentials, incompatible attribution window and incomplete records.
+
+### 07. Manual incident mitigation
+
+![GraphOPsAI: Manual incident mitigation](docs/graphics/meta-facebook/07-manual-incident-mitigation.svg)
+
+**Concept and step-by-step workflow:** Explain affected dependency and suggested advertiser-side mitigation; bind approval to exact plan and retain executed=false.
+
+**Diagram reading guide:** Cited hypothesis → Proposed tracking fix → Risk assessment → Independent review → Manual handoff. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse workflow interrupt and reviewer role boundary; add Meta-specific diagnostic checklist, not mutation tool.
+
+**Expected outputs, failure handling and validation:** Stale evidence and duplicate approvals refused; no automatic campaign or Pixel changes.
+
+### 08. Reliability evaluation fixtures
+
+![GraphOPsAI: Reliability evaluation fixtures](docs/graphics/meta-facebook/08-reliability-evaluation-fixtures.svg)
+
+**Concept and step-by-step workflow:** Use known synthetic faults and missing signals to test ranking, citation validity, replay and abstention.
+
+**Diagram reading guide:** Independent dimensions: Event dedup mismatch; Delayed report; Webhook replay; Queue backlog; Contradictory evidence; Tenant isolation. No measured values are implied.
+
+**How to adapt the current repository:** Extend graphops/demo.py and tests with mock provider reports and event telemetry.
+
+**Expected outputs, failure handling and validation:** Gate on safe evidence and bounded recovery; no Meta production SLO claim.
+
+Official references: [Marketing API](https://developers.facebook.com/docs/marketing-api/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [Meta developer docs](https://developers.facebook.com/docs/).
